@@ -10,10 +10,8 @@ HLSL to Direct3D 9 shader bytecode ( SM1-3, the bytecode inside Source engine `.
 ## Build
 
 ```sh
-scripts/build.sh            # needs nix; writes build/vkd3d-shader.wasm ( ~25 s )
-VKD3D_SRC=/path/to/vkd3d scripts/build.sh   # another vkd3d tree ( default: nixpkgs vkd3d 2.2 )
-nix build                   # the same through the flake: result/vkd3d-shader.wasm ( runs test/job.mjs too )
-nix develop                 # shell with the toolchain
+nix build        # result/vkd3d-shader.wasm ( ~30 s, runs test/job.mjs too )
+nix develop      # shell with the toolchain, scripts/build.sh is the build itself
 ```
 
 ## C API ( src/vkw.c )

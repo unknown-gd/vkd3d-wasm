@@ -16,23 +16,15 @@ jobs:
 
       - uses: DeterminateSystems/nix-installer-action@main
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Build
-        run: scripts/build.sh
-
-      - name: Test
-        run: node test/job.mjs
+      - name: Build ( also runs test/job.mjs )
+        run: nix build --print-build-logs
 
       - name: Package
         run: |
           mkdir dist
-          cp build/vkd3d-shader.wasm dist/
-          gzip -9 -k -c build/vkd3d-shader.wasm > dist/vkd3d-shader.wasm.gz
+          cp result/vkd3d-shader.wasm dist/
           cp LICENSE NOTICE dist/
-          ( cd dist && sha256sum vkd3d-shader.wasm vkd3d-shader.wasm.gz > SHA256SUMS )
+          ( cd dist && sha256sum vkd3d-shader.wasm > SHA256SUMS )
           cat dist/SHA256SUMS
 
       - uses: actions/upload-artifact@v4

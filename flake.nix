@@ -43,7 +43,7 @@
             export VULKAN=${pkgs.vulkan-headers}/include
             export SPIRV=${pkgs.spirv-headers}/include/spirv/unified1
             export JSONPM=$(dirname "$(find ${pkgs.perlPackages.JSON} -name JSON.pm | head -1)")
-            VKW_INNER=1 bash scripts/build.sh "$PWD/vkd3d-shader.wasm"
+            bash scripts/build.sh "$PWD/vkd3d-shader.wasm"
             WASM="$PWD/vkd3d-shader.wasm" node test/job.mjs
             runHook postBuild
           '';

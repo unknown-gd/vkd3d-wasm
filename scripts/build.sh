@@ -4,12 +4,10 @@
 # Builds vkd3d-shader (HLSL -> D3D9 SM1-3 bytecode) to a standalone wasm module,
 # MVP features only (Chrome 86 safe).
 #
+# Not meant to be run directly: `nix build` / `nix develop` ( flake.nix ) provide the toolchain and these variables:
+#   SRC ( vkd3d source tree ), WIDL, VULKAN ( vulkan headers ), SPIRV ( spirv headers ), JSONPM ( directory of JSON.pm )
+#
 # Usage: scripts/build.sh [out.wasm]      ( default: build/vkd3d-shader.wasm )
-#
-# Needs nix ( it provides emscripten, flex, bison, perl, wine's widl, headers ).
-#
-# Env:
-#   VKD3D_SRC   path to a vkd3d source tree ( default: nixpkgs#vkd3d.src, version 2.2 )
 #
 
 set -euo pipefail
@@ -19,18 +17,6 @@ OUT=${1:-$ROOT/build/vkd3d-shader.wasm}
 WORK=$ROOT/build/work
 mkdir -p "$WORK" "$(dirname "$OUT")"
 
-if [ "${VKW_INNER:-}" != 1 ]; then
-    SRC=${VKD3D_SRC:-$(nix build nixpkgs#vkd3d.src --no-link --print-out-paths | head -1)}
-    EMSDK=$(nix build nixpkgs#emscripten --no-link --print-out-paths | head -1)
-    WIDL=$(nix build nixpkgs#wineWow64Packages.minimal --no-link --print-out-paths | head -1)/bin/widl
-    VULKAN=$(nix build nixpkgs#vulkan-headers --no-link --print-out-paths | head -1)/include
-    SPIRV=$(nix build nixpkgs#spirv-headers --no-link --print-out-paths | head -1)/include/spirv/unified1
-    JSONPM=$(dirname "$(find "$(nix build nixpkgs#perlPackages.JSON --no-link --print-out-paths | head -1)" -name JSON.pm | head -1)")
-    exec env VKW_INNER=1 SRC="$SRC" WIDL="$WIDL" VULKAN="$VULKAN" SPIRV="$SPIRV" JSONPM="$JSONPM" \
-        nix shell nixpkgs#flex nixpkgs#bison nixpkgs#perl nixpkgs#python3 nixpkgs#nodejs "$EMSDK" -c bash "$ROOT/scripts/build.sh" "$OUT"
-fi
-
-# --- inside the nix shell ---
 export EM_CACHE=$WORK/emcache
 T=$WORK/vkd3d
 rm -rf "$T" && cp -r "$SRC" "$T" && chmod -R u+w "$T"
