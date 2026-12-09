@@ -3,9 +3,9 @@
 [vkd3d-shader](https://gitlab.winehq.org/wine/vkd3d)'s HLSL compiler as a standalone WebAssembly module, for compiling
 HLSL to Direct3D 9 shader bytecode ( SM1-3, the bytecode inside Source engine `.vcs` files ) without a native compiler.
 
-- MVP wasm only: no SIMD, no exception handling, no reference types, so it loads on Chromium 86 ( Garry's Mod CEF ).
-- Imports are WASI ( `fd_write`, ... ) plus `env.emscripten_notify_memory_growth` ( a no-op ). No JS glue is needed.
-- About 1.25 MB, 435 KB gzipped.
+- MVP wasm only: no SIMD, no exception handling, no reference types, so it loads on Chromium 86 ( Garry's Mod CEF )
+- Imports are WASI ( `fd_write`, ... ) plus `env.emscripten_notify_memory_growth` ( a no-op ). No JS glue is needed
+- About 1.25 MB
 
 ## Build
 
