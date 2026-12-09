@@ -1,0 +1,10 @@
+vkd3d-wasm builds the vkd3d-shader library ( https://gitlab.winehq.org/wine/vkd3d ), (C) the vkd3d project authors,
+licensed under the GNU LGPL 2.1 or later ( see LICENSE ). The produced .wasm contains vkd3d-shader, so distributing it
+carries the LGPL obligations: ship this notice and LICENSE, offer the corresponding source ( this repository plus the
+vkd3d version named in the build log, patches: none ), and keep the module replaceable ( it is a standalone file that
+hosts load at runtime ).
+
+The build also uses, but does not redistribute sources of: Khronos SPIR-V headers and grammar ( MIT-style ), Vulkan
+headers ( Apache-2.0 / MIT ), wine's widl ( LGPL ) and emscripten / LLVM ( MIT / Apache-2.0 with LLVM exception ).
+
+src/vkw.c and the build scripts are licensed under the same LGPL 2.1 or later.

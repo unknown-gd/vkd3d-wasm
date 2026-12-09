@@ -1,0 +1,56 @@
+name: release
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: DeterminateSystems/nix-installer-action@main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build
+        run: scripts/build.sh
+
+      - name: Test
+        run: node test/job.mjs
+
+      - name: Package
+        run: |
+          mkdir dist
+          cp build/vkd3d-shader.wasm dist/
+          gzip -9 -k -c build/vkd3d-shader.wasm > dist/vkd3d-shader.wasm.gz
+          cp LICENSE NOTICE dist/
+          ( cd dist && sha256sum vkd3d-shader.wasm vkd3d-shader.wasm.gz > SHA256SUMS )
+          cat dist/SHA256SUMS
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vkd3d-shader-wasm
+          path: dist/*
+
+      - name: Short hash
+        id: rev
+        run: echo "short=${GITHUB_SHA::8}" >> "$GITHUB_OUTPUT"
+
+      - name: Publish release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.rev.outputs.short }}
+          target_commitish: ${{ github.sha }}
+          name: ${{ steps.rev.outputs.short }}
+          make_latest: true
+          files: dist/*
+          generate_release_notes: true
